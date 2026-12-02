@@ -1,5 +1,7 @@
 # Action-platformer foundation
 
+> The project has now been upgraded to sword combat and room-based dungeons. See `Assets/Scripts/DungeonSetup.md` for current player/enemy wiring, air-dash controls, encounter layouts and NavMesh setup. The original traversal descriptions below are retained as foundation reference, not the current Level_01/Level_02 layouts.
+
 ## Start playing
 
 Open `Assets/Scenes/MainMenu.unity` and press Play. The three new scenes are enabled in Build Profiles in this order: MainMenu, Level_01, Level_02. SampleScene was preserved and remains listed afterward. No enemies were created.

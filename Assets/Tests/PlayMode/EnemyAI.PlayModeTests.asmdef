@@ -1,0 +1,6 @@
+{
+  "name": "EnemyAI.PlayModeTests",
+  "references": [],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

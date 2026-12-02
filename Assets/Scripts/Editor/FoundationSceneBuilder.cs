@@ -112,7 +112,7 @@ namespace ActionPlatformer.Editor
             var one=Button("LevelOne",canvas,"Level 1",10,out var oneLabel);
             var two=Button("LevelTwo",canvas,"Level 2",-100,out var twoLabel);
             var reset=Button("ResetSave",canvas,"Reset Save Data",-210,out unused);
-            Text("Hint",canvas,"WASD move   •   Mouse orbit   •   Space double jump   •   LMB combo",new Vector2(0,-340),new Vector2(1400,60),25);
+            Text("Hint",canvas,"WASD move   •   Mouse orbit   •   Space double jump   •   LMB attack",new Vector2(0,-340),new Vector2(1400,60),25);
             var menu=canvas.gameObject.AddComponent<MainMenuUI>(); Ref(menu,"_continueButton",cont); Ref(menu,"_levelOneButton",one); Ref(menu,"_levelTwoButton",two); Ref(menu,"_resetButton",reset); Ref(menu,"_levelOneLabel",oneLabel); Ref(menu,"_levelTwoLabel",twoLabel);
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene(),"Assets/Scenes/MainMenu.unity");
         }
@@ -173,8 +173,7 @@ namespace ActionPlatformer.Editor
             var finish=Trigger("GoalZone",goal+Vector3.up,new Vector3(5,3,2)); var goalZone=finish.AddComponent<GoalZone>(); Ref(goalZone,"_session",session); String(goalZone,"_nextScene",vertical?"MainMenu":"Level_02");
             Cube("GoalMarker",goal+Vector3.up*1.5f+Vector3.right*3,new Vector3(0.3f,3,0.3f),_gold);
             Cube("GoalMarker",goal+Vector3.up*1.5f-Vector3.right*3,new Vector3(0.3f,3,0.3f),_gold);
-            var canvas=Canvas(); var speed=Text("SpeedReadout",canvas,"Horizontal speed: 0.0 m/s",new Vector2(0,490),new Vector2(1500,60),30);
-            var readout=canvas.gameObject.AddComponent<PlayerSpeedReadout>(); Ref(readout,"_player",motor); Ref(readout,"_combat",combat); Ref(readout,"_label",speed);
+            var canvas=Canvas();
             Text("Controls",canvas,scene+"   |   WASD / Mouse / Space / LMB   |   F5 save   |   Tab menu   |   Esc unlock",new Vector2(0,-490),new Vector2(1800,60),25);
             camera.transform.SetPositionAndRotation(spawn.position+new Vector3(0,3,-5),Quaternion.Euler(15,0,0));
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene(),"Assets/Scenes/"+scene+".unity");

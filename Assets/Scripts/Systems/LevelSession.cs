@@ -10,6 +10,8 @@ namespace ActionPlatformer
         [SerializeField] private PlayerCombat _combat;
         [SerializeField] private ThirdPersonCamera _camera;
         [SerializeField] private Transform _spawn;
+        [SerializeField] private PlayerHealth _health;
+        public event System.Action Respawned;
         [SerializeField] private string _menuScene = "MainMenu";
         [SerializeField] private float _fallbackKillHeight = -20f;
         private Vector3 _checkpointPosition;
@@ -27,8 +29,9 @@ namespace ActionPlatformer
             _requestedScene=scene; _continue=restoreSave;
             SceneManager.LoadScene(scene); return true;
         }
-        private void OnEnable() { _input.SavePressed += ManualSave; _input.MenuPressed += ReturnToMenu; }
-        private void OnDisable() { _input.SavePressed -= ManualSave; _input.MenuPressed -= ReturnToMenu; }
+        private void Awake() { if (_health == null) _health = _player.GetComponent<PlayerHealth>(); }
+        private void OnEnable() { _input.SavePressed += ManualSave; _input.MenuPressed += ReturnToMenu; if (_health != null) _health.Died += Respawn; }
+        private void OnDisable() { _input.SavePressed -= ManualSave; _input.MenuPressed -= ReturnToMenu; if (_health != null) _health.Died -= Respawn; }
         private void Start()
         {
             string scene=gameObject.scene.name;
@@ -53,6 +56,8 @@ namespace ActionPlatformer
         {
             if (_transitioning) return;
             _combat.CancelAttack(); _player.Teleport(_checkpointPosition,_checkpointRotation); _camera.Snap();
+            if (_health != null) _health.Restore();
+            Respawned?.Invoke();
         }
         public void ManualSave()
         {
