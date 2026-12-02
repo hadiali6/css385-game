@@ -9,6 +9,7 @@ namespace ActionPlatformer
         public Vector2 Move { get; private set; }
         public Vector2 Look { get; private set; }
         public event Action JumpPressed;
+        public event Action DashPressed;
         public event Action AttackPressed;
         public event Action SavePressed;
         public event Action MenuPressed;
@@ -32,6 +33,7 @@ namespace ActionPlatformer
                 if (Cursor.lockState != CursorLockMode.Locked) { LockCursor(); return; }
                 AttackPressed?.Invoke();
             };
+            _map.AddAction("Dash", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/leftShift").performed += c => { if (Cursor.lockState == CursorLockMode.Locked) DashPressed?.Invoke(); };
             _map.AddAction("Save", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/f5").performed += c => SavePressed?.Invoke();
             _map.AddAction("Menu", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/tab").performed += c => MenuPressed?.Invoke();
             _map.AddAction("Unlock", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/escape").performed += c => { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; };
