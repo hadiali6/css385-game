@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace ActionPlatformer
@@ -7,90 +6,92 @@ namespace ActionPlatformer
     [RequireComponent(typeof(PlayerInputReader), typeof(PlayerController))]
     public sealed class PlayerCombat : MonoBehaviour
     {
-        [Serializable]
-        private struct Swing
-        {
-            public float windup, active, recovery, damage, lunge;
-            public Swing(float w, float a, float r, float d, float l) { windup=w; active=a; recovery=r; damage=d; lunge=l; }
-        }
-        [SerializeField] private Swing[] _swings = { new Swing(0.12f,0.12f,0.2f,10f,2f) };
         [SerializeField] private float _inputBuffer = 0.4f;
-        [SerializeField] private float _attackCooldown = 0.3f;
-        [SerializeField] private Vector3 _hitOffset = new Vector3(0f,1f,1.2f);
-        [SerializeField] private float _hitRadius = 0.85f;
-        [SerializeField] private LayerMask _hitMask = ~0;
+        [SerializeField] private float _attackCooldown = 0.12f;
         [SerializeField] private Transform _slash;
         [SerializeField] private SwordHitbox _swordHitbox;
         [SerializeField] private Transform _weaponSocket;
-        private Quaternion _weaponRest;
+        [SerializeField] private PlayerWeaponBuild _build;
+        [SerializeField] private PlayerMeleeHitbox _contact;
+        [SerializeField] private PlayerAnimatorBridge _presentation;
+        [Header("Momentum damage")]
+        [SerializeField, Min(0f)] private float _bonusStartSpeed = 8f;
+        [SerializeField, Min(0f)] private float _bonusMaximumSpeed = 20f;
+        [SerializeField, Range(0f, 1f)] private float _maximumDamageBonus = 0.5f;
+        public float AttackDamage { get; private set; }
+        public float AttackDamageMultiplier { get; private set; } = 1f;
+        public static float CalculateMomentumMultiplier(float speed, float startSpeed, float maximumSpeed, float maximumBonus)
+        {
+            if (float.IsNaN(speed) || float.IsInfinity(speed) || float.IsNaN(startSpeed) || float.IsNaN(maximumSpeed) || float.IsNaN(maximumBonus) || maximumSpeed <= startSpeed) return 1f;
+            return 1f + Mathf.Clamp01(maximumBonus) * Mathf.Clamp01((Mathf.Max(0f, speed) - Mathf.Max(0f, startSpeed)) / (maximumSpeed - startSpeed));
+        }
         private PlayerInputReader _input;
         private PlayerController _motor;
-        private readonly HashSet<IMeleeDamageable> _hitTargets = new HashSet<IMeleeDamageable>();
-        private float _pressedAt=-100f, _startedAt, _readyAt;
-        private bool _swinging, _lunged;
-        public bool IsActive => _swinging && Time.time-_startedAt >= _swings[0].windup && Time.time-_startedAt < _swings[0].windup+_swings[0].active;
+        private PlayerHealth _health;
+        private WeaponStats _stats;
+        private float _pressedAt=-100f, _startedAt, _readyAt, _bashReadyAt, _duration, _normalized;
+        private bool _swinging, _lunged, _bash, _finishPending;
+        public bool IsActive => _swinging && _normalized >= Window.x && _normalized <= Window.y;
+        public bool IsSwinging => _swinging;
+        public bool IsBashing => _swinging && _bash;
+        public bool Guarding { get; private set; }
+        public bool CanAct => isActiveAndEnabled && _build != null && _build.Current != null && !_input.GameplayBlocked && Time.timeScale > 0f && _health.IsAlive && !_motor.IsDashing;
+        public bool CanDefend => CanAct && _motor.IsGrounded;
+        private Vector2 Window => _bash ? _build.Current.BashWindow : _build.Current.ContactWindow;
         public event Action SwingStarted;
-
-        private void Awake() { _input=GetComponent<PlayerInputReader>(); _motor=GetComponent<PlayerController>(); if (_slash != null) _slash.gameObject.SetActive(false); if (_weaponSocket != null) _weaponRest=_weaponSocket.localRotation; }
+        private void Awake()
+        {
+            _input=GetComponent<PlayerInputReader>(); _motor=GetComponent<PlayerController>(); _health=GetComponent<PlayerHealth>();
+            if(_slash!=null) _slash.gameObject.SetActive(false);
+        }
         private void OnEnable() { _input.AttackPressed += QueueAttack; }
         private void OnDisable() { _input.AttackPressed -= QueueAttack; CancelAttack(); }
-        private void QueueAttack() { _pressedAt=Time.time; }
+        private void QueueAttack() { if(CanAct && !Guarding) _pressedAt=Time.time; }
+        public bool TryAttack(bool bash)
+        {
+            if(!CanAct || _swinging || Time.time<_readyAt || (!bash && Guarding)) return false;
+            if(bash && (!CanDefend || !_build.Current.HasShield || Time.time<_bashReadyAt)) return false;
+            Guarding=false; _pressedAt=-100f; _bash=bash; _stats=_build.Stats;
+            _duration=(bash?_build.Current.Bash.length:_build.Current.Attack.length)/(bash?1f:_stats.Playback);
+            _startedAt=Time.time; _normalized=0f; _lunged=false; _finishPending=false; _swinging=true;
+            if(bash) _bashReadyAt=Time.time+_stats.BashCooldown;
+            _presentation.BeginAttack(bash); _contact.BeginSwing(bash);
+            AttackDamageMultiplier = CalculateMomentumMultiplier(_motor.HorizontalVelocity.magnitude, _bonusStartSpeed, _bonusMaximumSpeed, _maximumDamageBonus);
+            AttackDamage = (bash ? _build.Current.BashDamage : _stats.Damage) * AttackDamageMultiplier;
+            _contact.SetDamageSnapshot(AttackDamage);
+            SwingStarted?.Invoke(); return true;
+        }
+        public void SetGuarding(bool value) { Guarding=value && CanDefend && !_swinging && _build.Current.HasShield; }
         private void Update()
         {
-            if (_swings == null || _swings.Length == 0) return;
-            if (_swinging)
+            if(_build==null || _build.Current==null) return;
+            if(!CanAct || (_swinging && _bash && !CanDefend)) { CancelAttack(); return; }
+            if (!CanDefend) Guarding = false;
+            if(_swinging)
             {
-                Swing swing=_swings[0]; float elapsed=Time.time-_startedAt;
-                if (IsActive)
+                _normalized=Mathf.Clamp01((Time.time-_startedAt)/_duration);
+                _presentation.AttackTime(_bash,_normalized);
+                if(!_lunged && _normalized>=Window.x)
                 {
-                    if (!_lunged)
-                    {
-                        _motor.AddHorizontalImpulse(transform.forward*swing.lunge); _lunged=true;
-                        if (_swordHitbox != null) _swordHitbox.BeginSwing(swing.damage);
-                    }
-                    if (_weaponSocket != null) _weaponSocket.localRotation=_weaponRest*Quaternion.Euler(0f,Mathf.Lerp(-65f,65f,Mathf.Clamp01((elapsed-swing.windup)/swing.active)),0f);
-                    if (_swordHitbox != null) _swordHitbox.Sample();
-                    if (_slash != null)
-                    {
-                        _slash.gameObject.SetActive(true);
-                        float phase=Mathf.Clamp01((elapsed-swing.windup)/swing.active);
-                        _slash.localPosition=_hitOffset;
-                        _slash.localRotation=Quaternion.Euler(0f,Mathf.Lerp(-65f,65f,phase),20f);
-                    }
-                    if (_swordHitbox == null) foreach (var collider in Physics.OverlapSphere(transform.TransformPoint(_hitOffset),_hitRadius,_hitMask,QueryTriggerInteraction.Ignore))
-                    {
-                        if (collider.transform.IsChildOf(transform)) continue;
-                        foreach (var component in collider.GetComponentsInParent<MonoBehaviour>())
-                        {
-                            if (component is IMeleeDamageable damageable && _hitTargets.Add(damageable))
-                                damageable.ReceiveMeleeHit(swing.damage,transform.forward,gameObject);
-                        }
-                    }
+                    _lunged=true; _motor.AddHorizontalImpulse(transform.forward*(_bash?.6f:_stats.Lunge));
                 }
-                else
-                {
-                    if (_slash != null) _slash.gameObject.SetActive(false);
-                    if (_swordHitbox != null) _swordHitbox.EndSwing();
-                    if (_weaponSocket != null) _weaponSocket.localRotation=_weaponRest;
-                }
-                if (elapsed >= swing.windup+swing.active+swing.recovery)
-                {
-                    _swinging=false; _readyAt=Time.time+_attackCooldown;
-                }
+                _finishPending=Time.time-_startedAt>=_duration+_stats.Recovery;
             }
-            if (!_swinging && Time.time >= _readyAt && Time.time-_pressedAt <= _inputBuffer)
-            {
-                _startedAt=Time.time; _pressedAt=-100f;
-                _lunged=false; _swinging=true; _hitTargets.Clear(); SwingStarted?.Invoke();
-            }
+            else if(Time.time-_pressedAt<=_inputBuffer && Time.time>=_readyAt) TryAttack(false);
+        }
+        private void LateUpdate()
+        {
+            if(!_swinging) return;
+            _contact.Sample(_normalized,Window,_stats);
+            if(_finishPending) { _swinging=false; _contact.EndSwing(); _presentation.EndAttack(); _readyAt=Time.time+_attackCooldown; }
         }
         public void CancelAttack()
         {
-            _swinging=false; _pressedAt=-100f; _readyAt=0f;
-            _hitTargets.Clear(); if (_slash != null) _slash.gameObject.SetActive(false);
-            if (_swordHitbox != null) _swordHitbox.EndSwing();
-            if (_weaponSocket != null) _weaponSocket.localRotation=_weaponRest;
+            _swinging=false; Guarding=false; _pressedAt=-100f; _readyAt=0f; _finishPending=false;
+            if(_slash!=null) _slash.gameObject.SetActive(false);
+            if(_swordHitbox!=null) _swordHitbox.EndSwing();
+            if(_contact!=null) _contact.EndSwing();
+            if(_presentation!=null) _presentation.EndAttack();
         }
-        private void OnDrawGizmosSelected() { Gizmos.color=Color.yellow; Gizmos.DrawWireSphere(transform.TransformPoint(_hitOffset),_hitRadius); }
     }
 }

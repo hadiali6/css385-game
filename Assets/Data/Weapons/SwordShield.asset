@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c2dd74bb71423b4ba7747287520ffb3, type: 3}
+  m_Name: SwordShield
+  m_EditorClassIdentifier: Assembly-CSharp::ActionPlatformer.WeaponDefinition
+  _id: sword-shield
+  _label: Sword + Shield
+  _role: Balanced offense. RMB guard / Q bash.
+  _class: 0
+  _visual: {fileID: 7666984508066732803, guid: c892bdac849ad4f43b38ef411c1837f2, type: 3}
+  _shieldVisual: {fileID: 4396919861954348100, guid: 25aedf2c32090c946890fb44948cd90b, type: 3}
+  _attack: {fileID: 7400000, guid: ba9f875becf46424c82c0cdb333635e5, type: 2}
+  _idle: {fileID: 7400000, guid: 2029feeae92670840bf4da570462ed8f, type: 2}
+  _hold: {fileID: 7400000, guid: 2029feeae92670840bf4da570462ed8f, type: 2}
+  _bash: {fileID: 7400000, guid: 071c446abb3084f42a15703e2dfd714f, type: 2}
+  _contactWindow: {x: 0.24, y: 0.47}
+  _bashWindow: {x: 0.13, y: 0.36}
+  _damage: 20
+  _playback: 1
+  _recovery: 0.15
+  _radius: 0.14
+  _lunge: 1.1
+  _knockback: 1
+  _bashDamage: 12
+  _bashCooldown: 1.5
+  _bashKnockback: 1.6
+  _arc: 180
+  _perks:
+  - id: duelist
+    label: Duelist
+    description: Sword speed +10%, damage -10%
+    damage: 0.9
+    playback: 1.1
+    recovery: 0.9
+    radius: 1
+    lunge: 1
+    knockback: 1
+    bashCooldown: 1
+    bashKnockback: 1
+    extraReach: 0
+    guardReduction: 0
+  - id: bulwark
+    label: Bulwark
+    description: 70% frontal guard, sword damage -15%
+    damage: 0.85
+    playback: 1
+    recovery: 1
+    radius: 1
+    lunge: 1
+    knockback: 1
+    bashCooldown: 1
+    bashKnockback: 1
+    extraReach: 0
+    guardReduction: 0.7
+  - id: shieldbreaker
+    label: Shieldbreaker
+    description: Bash knockback +50%, cooldown +25%
+    damage: 1
+    playback: 1
+    recovery: 1
+    radius: 1
+    lunge: 1
+    knockback: 1
+    bashCooldown: 1.25
+    bashKnockback: 1.5
+    extraReach: 0
+    guardReduction: 0

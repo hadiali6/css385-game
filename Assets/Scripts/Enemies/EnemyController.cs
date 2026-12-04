@@ -16,6 +16,14 @@ namespace ActionPlatformer
         [SerializeField] private float _moveSpeed=3.5f;
         [SerializeField] private float _staggerThreshold=10f;
         [SerializeField] private float _staggerDuration=0.45f;
+        [Header("Imported Attack (optional; legacy flyers unchanged)")]
+        [SerializeField] private EnemyAttackProfile _attackProfile;
+        private float _attackStartedAt = -1f;
+        public EnemyAttackProfile AttackProfile => _attackProfile;
+        public bool HasAnimatedAttack => !_flying && _attackProfile != null;
+        public float AttackElapsed => _attackStartedAt < 0f ? 0f : Mathf.Max(0f, Time.time - _attackStartedAt);
+        public float AttackNormalizedTime => HasAnimatedAttack ? _attackProfile.NormalizedTime(AttackElapsed) : 0f;
+        public int PresentationRevision { get; private set; }
         [Header("Attack")]
         [SerializeField] private float _attackRange=2.2f;
         [SerializeField] private float _damage=14f;
@@ -81,6 +89,12 @@ namespace ActionPlatformer
             _agent=GetComponent<UnityEngine.AI.NavMeshAgent>(); _collider=GetComponent<CapsuleCollider>();
             _perception=GetComponent<EnemyPerception>(); _route=GetComponent<EnemyPatrolRoute>();
             _path=new UnityEngine.AI.NavMeshPath();
+            if (HasAnimatedAttack)
+            {
+                _windup = _attackProfile.Windup; _activeDuration = _attackProfile.Active;
+                _cooldown = _attackProfile.Recovery; _attackRange = _attackProfile.Reach;
+                _damage = _attackProfile.Damage; _attackStep = _attackProfile.StepSpeed;
+            }
             if (_agent != null) _combatStoppingDistance = _agent.stoppingDistance;
             if(_weaponSocket!=null) _weaponRest=_weaponSocket.localRotation;
             if(_modelRoot!=null) _modelRest=_modelRoot.localPosition;
@@ -143,6 +157,12 @@ private void Update()
                 return;
             }
             SenseTarget();
+            if (HasAnimatedAttack && _attackStartedAt >= 0f &&
+                (State == EnemyState.Windup || State == EnemyState.Attack || State == EnemyState.Cooldown))
+            {
+                TickAnimatedAttack();
+                return;
+            }
             switch(State)
             {
                 case EnemyState.Idle:
@@ -181,6 +201,42 @@ private void Update()
                 case EnemyState.Stagger:
                     if(age>=_staggerDuration) SetState(EnemyState.Cooldown);
                     break;
+            }
+        }
+        private void TickAnimatedAttack()
+        {
+            float elapsed = AttackElapsed;
+            if (elapsed < _windup)
+            {
+                if (elapsed < _windup * _attackProfile.CommitFraction && _targetVisible)
+                {
+                    Face(Quaternion.AngleAxis(_attackProfile.AttackFacingOffset, Vector3.up) * (_lastSeenPosition - transform.position));
+                    _lockedTarget = _lastSeenPosition;
+                }
+                return;
+            }
+            if (elapsed < _windup + _activeDuration)
+            {
+                if (State == EnemyState.Windup)
+                {
+                    bool clear = _perception != null && _perception.HasLineOfSight(_target.transform, _lockedTarget + Vector3.up);
+                    SetState(clear ? EnemyState.Attack : EnemyState.Cooldown);
+                    _stateAt = _attackStartedAt + _windup;
+                }
+                if (State == EnemyState.Attack)
+                {
+                    if (_sword != null) _sword.Sample();
+                    if (_agent != null && _agent.enabled && _agent.isOnNavMesh && _attackStep > 0f)
+                        _agent.Move(_attackDirection * _attackStep * Time.deltaTime);
+                }
+                return;
+            }
+            if (State != EnemyState.Cooldown)
+            { SetState(EnemyState.Cooldown); _stateAt = _attackStartedAt + _windup + _activeDuration; }
+            if (elapsed >= _windup + _activeDuration + _cooldown)
+            {
+                _attackStartedAt = -1f;
+                if (_hasMemory) SetState(EnemyState.Chase); else ReturnToPatrol();
             }
         }
         private void SenseTarget()
@@ -318,6 +374,12 @@ private void Update()
         private void SetState(EnemyState next)
         {
             State=next; _stateAt=Time.time; EndSwing(); Effects(next==EnemyState.Windup,next==EnemyState.Attack);
+            PresentationRevision++;
+            if (HasAnimatedAttack)
+            {
+                if (next == EnemyState.Windup) _attackStartedAt = Time.time;
+                else if (next != EnemyState.Attack && next != EnemyState.Cooldown) _attackStartedAt = -1f;
+            }
             switch (next)
             {
                 case EnemyState.Idle: Behavior=EnemyBehavior.Idle; break;
@@ -334,6 +396,8 @@ private void Update()
                 if(next!=EnemyState.Chase && next!=EnemyState.Patrol) { _agent.isStopped=true; _agent.ResetPath(); }
             }
             _nextPath=0f;
+            if (HasAnimatedAttack && _agent != null)
+                _agent.speed = next == EnemyState.Patrol ? _attackProfile.PatrolSpeed : _moveSpeed;
             if(next==EnemyState.Attack)
             {
                 _attackDirection=_flying?(_lockedTarget-transform.position).normalized:transform.forward;

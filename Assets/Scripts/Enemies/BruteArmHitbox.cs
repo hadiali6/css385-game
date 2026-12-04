@@ -12,6 +12,7 @@ namespace ActionPlatformer
         [SerializeField] private LayerMask _targetMask = 4;
         [SerializeField] private LayerMask _wallMask = 1;
         private readonly HashSet<IDamageable> _hit = new HashSet<IDamageable>();
+        private readonly Collider[] _overlaps = new Collider[32];
         private Vector3 _previousLeft, _previousRight;
         private float _damage;
         public bool Active { get; private set; }
@@ -36,8 +37,10 @@ namespace ActionPlatformer
         private void Sample(Vector3 start, Vector3 end)
         {
             Vector3 origin = _owner.position + Vector3.up;
-            foreach (var collider in Physics.OverlapCapsule(start, end, _radius, _targetMask, QueryTriggerInteraction.Ignore))
+            int count = Physics.OverlapCapsuleNonAlloc(start, end, _radius, _overlaps, _targetMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
             {
+                var collider = _overlaps[i];
                 if (collider.transform.IsChildOf(_owner)) continue;
                 Vector3 point = collider.ClosestPoint(end);
                 Vector3 direction = point - origin; direction.y = 0f;

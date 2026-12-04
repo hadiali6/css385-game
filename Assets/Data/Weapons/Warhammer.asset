@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c2dd74bb71423b4ba7747287520ffb3, type: 3}
+  m_Name: Warhammer
+  m_EditorClassIdentifier: Assembly-CSharp::ActionPlatformer.WeaponDefinition
+  _id: warhammer
+  _label: Warhammer
+  _role: Heavy head strikes and powerful knockback.
+  _class: 2
+  _visual: {fileID: 5577451047371118133, guid: 0c1ab8c7b73ad3542bebbf254ca876cf, type: 3}
+  _shieldVisual: {fileID: 0}
+  _attack: {fileID: 7400000, guid: ba45075c453836344855f760e762690d, type: 2}
+  _idle: {fileID: 7400000, guid: 0af94a716e181a546b9cc1a56023d06c, type: 2}
+  _hold: {fileID: 7400000, guid: c5bdd61e49b95cd4fbed01b8dd7c5b23, type: 2}
+  _bash: {fileID: 0}
+  _contactWindow: {x: 0.33, y: 0.5}
+  _bashWindow: {x: 0.13, y: 0.36}
+  _damage: 43
+  _playback: 0.88
+  _recovery: 0.42
+  _radius: 0.18
+  _lunge: 0.5
+  _knockback: 1.7
+  _bashDamage: 12
+  _bashCooldown: 1.5
+  _bashKnockback: 1.6
+  _arc: 180
+  _perks:
+  - id: crusher
+    label: Crusher
+    description: Damage +20%, recovery +25%
+    damage: 1.2
+    playback: 1
+    recovery: 1.25
+    radius: 1
+    lunge: 1
+    knockback: 1
+    bashCooldown: 1
+    bashKnockback: 1
+    extraReach: 0
+    guardReduction: 0
+  - id: disruptor
+    label: Disruptor
+    description: Knockback +50%, damage -10%
+    damage: 0.9
+    playback: 1
+    recovery: 1
+    radius: 1
+    lunge: 1
+    knockback: 1.5
+    bashCooldown: 1
+    bashKnockback: 1
+    extraReach: 0
+    guardReduction: 0
+  - id: quick-recovery
+    label: Quick Recovery
+    description: Recovery -20%, damage -15%
+    damage: 0.85
+    playback: 1
+    recovery: 0.8
+    radius: 1
+    lunge: 1
+    knockback: 1
+    bashCooldown: 1
+    bashKnockback: 1
+    extraReach: 0
+    guardReduction: 0
