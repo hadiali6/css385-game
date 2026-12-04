@@ -28,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.05, z: 0}
-  m_LocalScale: {x: 5, y: 0.035, z: 5}
+  m_LocalScale: {x: 4, y: 0.035, z: 4}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6865934089805344053}
@@ -48,7 +48,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4109942935560130909}
-  m_Enabled: 0
+  m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -136,10 +136,10 @@ GameObject:
   - component: {fileID: 1459893975732293447}
   - component: {fileID: 7792944491337892625}
   - component: {fileID: 6945842499581249039}
-  - component: {fileID: 5778626755496513970}
   - component: {fileID: 6354454789863342752}
   - component: {fileID: 4183159212040047004}
   - component: {fileID: 7002153969958652224}
+  - component: {fileID: 6916822456352617065}
   m_Layer: 2
   m_Name: BruteEnemy
   m_TagString: Untagged
@@ -227,7 +227,7 @@ NavMeshAgent:
   m_Acceleration: 10
   avoidancePriority: 50
   m_AngularSpeed: 120
-  m_StoppingDistance: 1.6
+  m_StoppingDistance: 1.45
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
@@ -249,9 +249,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ActionPlatformer.EnemyController
   _flying: 0
   _maxHealth: 100
-  _moveSpeed: 2.1
+  _moveSpeed: 3.8
   _staggerThreshold: 45
-  _staggerDuration: 0.45
+  _staggerDuration: 0.97
+  _attackProfile: {fileID: 11400000, guid: cfbd93ec4ac089c40beef1c4b12dcce5, type: 2}
   _attackRange: 2
   _damage: 32
   _windup: 1.1
@@ -278,42 +279,6 @@ MonoBehaviour:
   _patrolStoppingDistance: 0.25
   _pathInterval: 0.15
   _searchTurnSpeed: 90
---- !u!114 &5778626755496513970
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7201681945416836299}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 87d995ee1b1c07b49ba542db4219293d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ActionPlatformer.BruteAnimatorBridge
-  _enemy: {fileID: 6945842499581249039}
-  _animator: {fileID: 1423482641898117399}
-  _agent: {fileID: 7792944491337892625}
-  _hips: {fileID: 2188485525768457679}
-  _hipsRestPosition: {x: -0, y: 0.8578558, z: 0.005013786}
-  _legBones:
-  - {fileID: 8161363725105916896}
-  - {fileID: 3248373398746898153}
-  - {fileID: 4006651969510849092}
-  - {fileID: 6151522528146019904}
-  _legRestRotations:
-  - {x: 0.7348475, y: -0.0023590236, z: 0.67799586, w: -0.017757865}
-  - {x: 0.734795, y: 0.0025869128, z: -0.6780583, w: -0.017509798}
-  - {x: -0.000021825179, y: -0.00007168802, z: -0.11860052, w: 0.99294204}
-  - {x: -0.000004922287, y: 0.00011859681, z: 0.11859343, w: 0.99294287}
-  _leftArm: {fileID: 4674498240383729700}
-  _leftForearm: {fileID: 6326465761780852816}
-  _leftHand: {fileID: 3983899853869783974}
-  _rightArm: {fileID: 8734529972885426946}
-  _rightForearm: {fileID: 5952492278401560718}
-  _rightHand: {fileID: 3366415798146413189}
-  _restHand: {x: 0.65, y: 1.25, z: 0.45}
-  _raisedHand: {x: 0.65, y: 2.9, z: 0.65}
-  _slamHand: {x: 0.45, y: 1.1, z: 1.65}
 --- !u!114 &6354454789863342752
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -331,7 +296,7 @@ MonoBehaviour:
   _rightHand: {fileID: 3366415798146413189}
   _leftForearm: {fileID: 6326465761780852816}
   _rightForearm: {fileID: 5952492278401560718}
-  _radius: 0.55
+  _radius: 0.35
   _targetMask:
     serializedVersion: 2
     m_Bits: 4
@@ -373,6 +338,22 @@ MonoBehaviour:
   _waypoints: []
   _idleDuration: 1.5
   _arrivalDistance: 0.35
+--- !u!114 &6916822456352617065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7201681945416836299}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd5d9a5ecdf796f419ab43c8bc00f027, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ActionPlatformer.DungeonSkeletonAnimatorBridge
+  _enemy: {fileID: 6945842499581249039}
+  _animator: {fileID: 1423482641898117399}
+  _agent: {fileID: 7792944491337892625}
+  _hasDamageClip: 1
 --- !u!1001 &4804122828154938502
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -695,16 +676,6 @@ Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: bcfa2b5bb7f1c31468811ee64eabc603, type: 3}
   m_PrefabInstance: {fileID: 4804122828154938502}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &2188485525768457679 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -2525213446790289079, guid: bcfa2b5bb7f1c31468811ee64eabc603, type: 3}
-  m_PrefabInstance: {fileID: 4804122828154938502}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &3248373398746898153 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 8052196607835650671, guid: bcfa2b5bb7f1c31468811ee64eabc603, type: 3}
-  m_PrefabInstance: {fileID: 4804122828154938502}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &3366415798146413189 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7790177421927552515, guid: bcfa2b5bb7f1c31468811ee64eabc603, type: 3}
@@ -713,16 +684,6 @@ Transform:
 --- !u!4 &3983899853869783974 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -729007487329059040, guid: bcfa2b5bb7f1c31468811ee64eabc603, type: 3}
-  m_PrefabInstance: {fileID: 4804122828154938502}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &4006651969510849092 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -778611468251357502, guid: bcfa2b5bb7f1c31468811ee64eabc603, type: 3}
-  m_PrefabInstance: {fileID: 4804122828154938502}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &4674498240383729700 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 176919256351892642, guid: bcfa2b5bb7f1c31468811ee64eabc603, type: 3}
   m_PrefabInstance: {fileID: 4804122828154938502}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &4981286024169145197 stripped
@@ -735,23 +696,8 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8056890861941402616, guid: bcfa2b5bb7f1c31468811ee64eabc603, type: 3}
   m_PrefabInstance: {fileID: 4804122828154938502}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &6151522528146019904 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1726344752564138694, guid: bcfa2b5bb7f1c31468811ee64eabc603, type: 3}
-  m_PrefabInstance: {fileID: 4804122828154938502}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6326465761780852816 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1542398575506050262, guid: bcfa2b5bb7f1c31468811ee64eabc603, type: 3}
-  m_PrefabInstance: {fileID: 4804122828154938502}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &8161363725105916896 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -5482761652540059802, guid: bcfa2b5bb7f1c31468811ee64eabc603, type: 3}
-  m_PrefabInstance: {fileID: 4804122828154938502}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &8734529972885426946 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4295559906399074180, guid: bcfa2b5bb7f1c31468811ee64eabc603, type: 3}
   m_PrefabInstance: {fileID: 4804122828154938502}
   m_PrefabAsset: {fileID: 0}

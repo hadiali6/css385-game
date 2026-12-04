@@ -42,11 +42,15 @@ namespace ActionPlatformer
         private bool _grounded, _suppressGround;
         public Vector3 HorizontalVelocity => _horizontal;
         public bool IsGrounded => _grounded;
+        public float VerticalVelocity => _vertical;
+        public event System.Action Teleported;
+        private PlayerCombat _combat;
 
-        private void Awake() { _controller = GetComponent<CharacterController>(); _input = GetComponent<PlayerInputReader>(); }
-        private void OnEnable() { _input.JumpPressed += QueueJump; _input.DashPressed += TryDash; }
-        private void OnDisable() { _input.JumpPressed -= QueueJump; _input.DashPressed -= TryDash; }
-        private void QueueJump() { _jumpAt = Time.time; }
+        private void Awake() { _controller = GetComponent<CharacterController>(); _input = GetComponent<PlayerInputReader>(); _combat = GetComponent<PlayerCombat>(); }
+        private void OnEnable() { _input.JumpPressed += QueueJump; _input.DashPressed += TryDash; _input.Cleared += ClearBufferedInput; }
+        private void OnDisable() { _input.JumpPressed -= QueueJump; _input.DashPressed -= TryDash; _input.Cleared -= ClearBufferedInput; }
+        private void ClearBufferedInput() { _jumpAt = -100f; if (_combat != null) _combat.CancelAttack(); }
+private void QueueJump() { _jumpAt = Time.time; }
         public Vector3 CameraRelativeDirection(Vector2 input)
         {
             Vector3 forward = _camera != null ? _camera.forward : Vector3.forward;
@@ -68,6 +72,7 @@ namespace ActionPlatformer
 
         private void Update()
         {
+            if (_input.GameplayBlocked || Time.timeScale <= 0f) return;
             float dt = Time.deltaTime;
             bool touching = _controller.isGrounded && _vertical <= 0f && !_suppressGround;
             _suppressGround = false;
@@ -109,7 +114,7 @@ namespace ActionPlatformer
             _vertical = IsDashing ? 0f : Mathf.Max(_vertical + _gravity * dt, _terminalVelocity);
             CollisionFlags flags = _controller.Move((_horizontal + Vector3.up * _vertical) * dt);
             if ((flags & CollisionFlags.Above) != 0 && _vertical > 0f) _vertical = 0f;
-            if (wish.sqrMagnitude > 0.001f)
+            if (wish.sqrMagnitude > 0.001f && (_combat == null || !_combat.IsSwinging))
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(wish), 1f - Mathf.Exp(-_rotationSharpness * dt));
         }
 
@@ -137,6 +142,7 @@ namespace ActionPlatformer
             _grounded = false; _suppressGround = false;
             _dashUntil = _dashReadyAt = 0f; _dashesUsed = 0; _wasDashing = false;
             _lastGrounded = _landedAt = _jumpAt = -100f;
+            Teleported?.Invoke();
         }
     }
 }

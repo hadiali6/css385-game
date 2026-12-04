@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c2dd74bb71423b4ba7747287520ffb3, type: 3}
+  m_Name: Polearm
+  m_EditorClassIdentifier: Assembly-CSharp::ActionPlatformer.WeaponDefinition
+  _id: polearm
+  _label: Polearm
+  _role: Long reach; maintain your distance.
+  _class: 3
+  _visual: {fileID: 3615062941770735692, guid: 71b4983f0ecdd8d4b8d0e47c96e9d322, type: 3}
+  _shieldVisual: {fileID: 0}
+  _attack: {fileID: 7400000, guid: 953475785b080d449b014edf66fd85db, type: 2}
+  _idle: {fileID: 7400000, guid: 72b108bdb6530d946ae61293271ea882, type: 2}
+  _hold: {fileID: 7400000, guid: d7028f51869dc4a41a898a8f41cb6fe9, type: 2}
+  _bash: {fileID: 0}
+  _contactWindow: {x: 0.27, y: 0.48}
+  _bashWindow: {x: 0.13, y: 0.36}
+  _damage: 28
+  _playback: 1
+  _recovery: 0.24
+  _radius: 0.12
+  _lunge: 0.7
+  _knockback: 1
+  _bashDamage: 12
+  _bashCooldown: 1.5
+  _bashKnockback: 1.6
+  _arc: 100
+  _perks:
+  - id: reach
+    label: Reach
+    description: Contact reach +0.2m, damage -15%
+    damage: 0.85
+    playback: 1
+    recovery: 1
+    radius: 1
+    lunge: 1
+    knockback: 1
+    bashCooldown: 1
+    bashKnockback: 1
+    extraReach: 0.2
+    guardReduction: 0
+  - id: skirmisher
+    label: Skirmisher
+    description: Recovery -20%, damage -15%
+    damage: 0.85
+    playback: 1
+    recovery: 0.8
+    radius: 1
+    lunge: 1
+    knockback: 1
+    bashCooldown: 1
+    bashKnockback: 1
+    extraReach: 0
+    guardReduction: 0
+  - id: impact
+    label: Impact
+    description: Damage +20%, recovery +25%
+    damage: 1.2
+    playback: 1
+    recovery: 1.25
+    radius: 1
+    lunge: 1
+    knockback: 1
+    bashCooldown: 1
+    bashKnockback: 1
+    extraReach: 0
+    guardReduction: 0

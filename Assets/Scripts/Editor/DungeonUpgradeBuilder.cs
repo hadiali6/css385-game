@@ -16,6 +16,8 @@ namespace ActionPlatformer.Editor
         private static GameObject[] _enemyPrefabs;
         public static void Upgrade(Action<UnityEngine.Object> create,Action<UnityEngine.Object> modify,Action<UnityEngine.Object> destroy,Action<string> log)
         {
+            if (File.Exists("Assets/Prefabs/Enemies/DungeonSkeletonBase.prefab"))
+                throw new InvalidOperationException("Legacy dungeon regeneration is retired: it would overwrite the revamped levels, skeleton roster and player builds. Edit the authored levels instead.");
             if(SceneManager.GetActiveScene().isDirty) throw new InvalidOperationException("Save the current scene before upgrading.");
             _create=create; _modify=modify; _destroy=destroy; _log=log;
             Directory.CreateDirectory("Assets/Prefabs/Player"); Directory.CreateDirectory("Assets/Prefabs/Enemies"); Directory.CreateDirectory("Assets/Materials/Dungeon");

@@ -1,0 +1,6 @@
+{
+  "name": "PlayerWeapons.PlayModeTests",
+  "references": [],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

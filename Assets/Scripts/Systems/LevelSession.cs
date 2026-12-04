@@ -39,8 +39,27 @@ namespace ActionPlatformer
             bool explicitEntry=_requestedScene == scene;
             bool restore=explicitEntry ? _continue : true;
             _requestedScene=null; _continue=false;
-            if (restore && SaveSystem.TryLoad(out var data) && data.lastActiveScene == scene)
-            { _checkpointPosition=data.playerPosition; _checkpointRotation=data.playerRotation; }
+            if (SaveSystem.TryLoad(out var saved))
+            {
+                var build = _player.GetComponent<PlayerWeaponBuild>();
+                if (build != null) build.Restore(saved.weaponId, saved.weaponPerkIds);
+                if (restore && saved.lastActiveScene == scene)
+                { _checkpointPosition=saved.playerPosition; _checkpointRotation=saved.playerRotation; }
+            }
+            var safety = GetComponent<LevelSpawnSafety>();
+            Physics.SyncTransforms();
+            if (safety != null)
+            {
+                if (!safety.TryResolve(_checkpointPosition, _checkpointRotation, out var safePosition, out var safeRotation))
+                {
+                    Debug.LogError("No safe spawn exists in the saved progression band. Save preserved; level startup stopped.");
+                    _transitioning = true;
+                    return;
+                }
+                if ((_checkpointPosition - safePosition).sqrMagnitude > 0.001f)
+                    Debug.LogWarning("Saved pose intersects the revamped dungeon; recovered to a safe anchor in the same progression band.");
+                _checkpointPosition = safePosition; _checkpointRotation = safeRotation;
+            }
             Respawn();
             // Persist the new level's spawn, but never overwrite a valid Continue pose before applying it.
             SaveSystem.SavePose(scene,_checkpointPosition,_checkpointRotation);
@@ -55,7 +74,9 @@ namespace ActionPlatformer
         public void Respawn()
         {
             if (_transitioning) return;
-            _combat.CancelAttack(); _player.Teleport(_checkpointPosition,_checkpointRotation); _camera.Snap();
+            _input.Clear(); _combat.CancelAttack(); _player.Teleport(_checkpointPosition,_checkpointRotation); _camera.Snap();
+            var presentation = _player.GetComponent<PlayerAnimatorBridge>();
+            if (presentation != null) presentation.ResetPose();
             if (_health != null) _health.Restore();
             Respawned?.Invoke();
         }

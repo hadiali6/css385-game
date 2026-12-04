@@ -8,40 +8,53 @@ namespace ActionPlatformer
     {
         public Vector2 Move { get; private set; }
         public Vector2 Look { get; private set; }
-        public event Action JumpPressed;
-        public event Action DashPressed;
-        public event Action AttackPressed;
-        public event Action SavePressed;
-        public event Action MenuPressed;
+        public bool GameplayBlocked { get; private set; }
+        public bool GuardHeld { get; private set; }
+        public event Action JumpPressed, DashPressed, AttackPressed, SavePressed, MenuPressed, BashPressed, InteractPressed, ClosePressed, Cleared;
         private UnityEngine.InputSystem.InputActionMap _map;
         private UnityEngine.InputSystem.InputAction _move, _look;
-
+        private bool CanPlay => !GameplayBlocked && Cursor.lockState == CursorLockMode.Locked;
         private void Awake()
         {
             _map = new UnityEngine.InputSystem.InputActionMap("Gameplay");
             _move = _map.AddAction("Move", UnityEngine.InputSystem.InputActionType.Value);
-            _move.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
-                .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
-            _move.performed += c => Move = c.ReadValue<Vector2>();
-            _move.canceled += c => Move = Vector2.zero;
-            _look = _map.AddAction("Look", UnityEngine.InputSystem.InputActionType.Value, "<Mouse>/delta");
-            _look.performed += c => Look = c.ReadValue<Vector2>();
-            _look.canceled += c => Look = Vector2.zero;
-            _map.AddAction("Jump", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/space").performed += c => { if (Cursor.lockState == CursorLockMode.Locked) JumpPressed?.Invoke(); };
-            _map.AddAction("Attack", UnityEngine.InputSystem.InputActionType.Button, "<Mouse>/leftButton").performed += c =>
+            _move.AddCompositeBinding("2DVector").With("Up","<Keyboard>/w").With("Down","<Keyboard>/s").With("Left","<Keyboard>/a").With("Right","<Keyboard>/d");
+            _move.performed += c => { if(CanPlay) Move=c.ReadValue<Vector2>(); };
+            _move.canceled += c => Move=Vector2.zero;
+            _look = _map.AddAction("Look",UnityEngine.InputSystem.InputActionType.Value,"<Mouse>/delta");
+            _look.performed += c => { if(CanPlay) Look=c.ReadValue<Vector2>(); };
+            _look.canceled += c => Look=Vector2.zero;
+            Button("Jump","<Keyboard>/space").performed += c => { if(CanPlay) JumpPressed?.Invoke(); };
+            Button("Dash","<Keyboard>/leftShift").performed += c => { if(CanPlay) DashPressed?.Invoke(); };
+            Button("Attack","<Mouse>/leftButton").performed += c =>
             {
-                if (Cursor.lockState != CursorLockMode.Locked) { LockCursor(); return; }
+                if(GameplayBlocked) return;
+                if(Cursor.lockState!=CursorLockMode.Locked) { LockCursor(); return; }
                 AttackPressed?.Invoke();
             };
-            _map.AddAction("Dash", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/leftShift").performed += c => { if (Cursor.lockState == CursorLockMode.Locked) DashPressed?.Invoke(); };
-            _map.AddAction("Save", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/f5").performed += c => SavePressed?.Invoke();
-            _map.AddAction("Menu", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/tab").performed += c => MenuPressed?.Invoke();
-            _map.AddAction("Unlock", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/escape").performed += c => { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; };
+            var guard=Button("Guard","<Mouse>/rightButton");
+            guard.performed += c => { if(CanPlay) GuardHeld=true; };
+            guard.canceled += c => GuardHeld=false;
+            Button("Bash","<Keyboard>/q").performed += c => { if(CanPlay) BashPressed?.Invoke(); };
+            Button("Loadout","<Keyboard>/e").performed += c => { if(CanPlay) InteractPressed?.Invoke(); };
+            Button("Save","<Keyboard>/f5").performed += c => { if(!GameplayBlocked) SavePressed?.Invoke(); };
+            Button("Menu","<Keyboard>/tab").performed += c => { if(GameplayBlocked) ClosePressed?.Invoke(); else MenuPressed?.Invoke(); };
+            Button("Unlock","<Keyboard>/escape").performed += c =>
+            {
+                if(GameplayBlocked) { ClosePressed?.Invoke(); return; }
+                Clear(); Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
+            };
         }
+        private UnityEngine.InputSystem.InputAction Button(string name,string binding) => _map.AddAction(name,UnityEngine.InputSystem.InputActionType.Button,binding);
+        public void BlockGameplay(bool blocked)
+        {
+            GameplayBlocked=blocked; Clear();
+        }
+        public void Clear() { Move=Look=Vector2.zero; GuardHeld=false; Cleared?.Invoke(); }
         private void OnEnable() { _map.Enable(); LockCursor(); }
-        private void OnDisable() { _map.Disable(); Move = Look = Vector2.zero; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+        private void OnDisable() { _map.Disable(); GameplayBlocked=false; Clear(); Cursor.lockState=CursorLockMode.None; Cursor.visible=true; }
         private void OnDestroy() { _map.Dispose(); }
-        private void OnApplicationFocus(bool focused) { if (!focused) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
-        private static void LockCursor() { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+        private void OnApplicationFocus(bool focused) { if(!focused) { Clear(); Cursor.lockState=CursorLockMode.None; Cursor.visible=true; } }
+        private static void LockCursor() { Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false; }
     }
 }

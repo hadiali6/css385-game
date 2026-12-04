@@ -39,7 +39,8 @@ namespace EnemyAI.Tests.PlayMode
             var targetCollider = _targetObject.AddComponent<CapsuleCollider>(); targetCollider.center = Vector3.up; targetCollider.height = 2; targetCollider.radius = 0.4f;
             _player = _targetObject.AddComponent(GameType("PlayerHealth"));
 #if UNITY_EDITOR
-            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/" + archetype + "Enemy.prefab");
+            string prefabName = archetype == "Basic" ? "DungeonSkeletonSkirmisher" : archetype + "Enemy";
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/" + prefabName + ".prefab");
             Assert.IsNotNull(prefab); _enemyObject = UnityEngine.Object.Instantiate(prefab, _origin + (archetype == "Flying" ? Vector3.up * 3 : Vector3.zero), Quaternion.identity, _root.transform);
 #else
             Assert.Ignore("These prefab regression tests use project assets in the Unity Editor.");
